@@ -2,10 +2,6 @@
 const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
 ---
 
-{turnstileSiteKey && (
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback" async defer></script>
-)}
-
 <section class="section contact" id="contact">
   <div class="container contact-grid">
     <div>
@@ -69,7 +65,9 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
 </section>
 
 <script is:inline>
-  // Défini de façon synchrone pour éviter la course avec le script Cloudflare.
+  // Turnstile chargé paresseusement : seulement quand le formulaire
+  // approche du viewport ou reçoit le focus (cookies tierces évitées
+  // pour les visiteurs qui ne descendent jamais jusqu'au contact).
   window.onloadTurnstileCallback = function () {
     const container = document.getElementById('cf-turnstile-container');
     const turnstile = window.turnstile;
@@ -83,6 +81,32 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
       });
     }
   };
+  (function () {
+    var loaded = false;
+    function loadTurnstile() {
+      if (loaded) return;
+      loaded = true;
+      var s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback';
+      s.async = true;
+      s.defer = true;
+      document.head.appendChild(s);
+    }
+    var form = document.getElementById('contact-form');
+    if (!form || !document.getElementById('cf-turnstile-container')) return;
+    form.addEventListener('focusin', loadTurnstile, { once: true });
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        if (entries.some(function (e) { return e.isIntersecting; })) {
+          loadTurnstile();
+          io.disconnect();
+        }
+      }, { rootMargin: '400px' });
+      io.observe(form);
+    } else {
+      loadTurnstile();
+    }
+  })();
 </script>
 
 <script>
