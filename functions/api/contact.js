@@ -1,3 +1,4 @@
+// Formulaire de contact : Turnstile + courriel via Resend (RESEND_TO).
 export async function onRequestPost(context) {
   const { request, env } = context;
 
