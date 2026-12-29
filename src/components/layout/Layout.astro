@@ -10,7 +10,7 @@ interface Props {
 
 const { title, description, lang = 'fr', page = 'home' } = Astro.props;
 const ogLocale = lang === 'fr' ? 'fr_CA' : 'en_CA';
-const siteUrl = 'https://bjjquebecenfants.ca';
+const siteUrl = 'https://bjjquebecenfants.com';
 const canonical = new URL(Astro.url.pathname, siteUrl).href;
 const ogImage = new URL('/og-image.svg', siteUrl).href;
 const jsonLd = {
@@ -48,6 +48,7 @@ const jsonLd = {
   <meta name="description" content={description} />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href={canonical} />
+  <link rel="alternate" type="text/markdown" title="Résumé pour agents IA" href="/llms.txt" />
   <link rel="alternate" hreflang={lang} href={canonical} />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
