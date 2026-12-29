@@ -1,2 +1,5 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://bjjquebecenfants.ca/sitemap.xml
+# Résumé du site pour les agents IA : https://bjjquebecenfants.ca/llms.txt

@@ -1,48 +1,171 @@
 ---
+const coachs = [
+  {
+    nom: 'Mathieu',
+    role: 'Entraîneur-chef — ceinture noire',
+    photo: '/images/coachs/mathieu.svg',
+    alt: 'Mathieu, entraîneur-chef ceinture noire, en gi bleu devant le logo Brazilian Top Team',
+  },
+  {
+    nom: 'Teddy',
+    role: 'Instructeur — ceinture bleue',
+    photo: '/images/coachs/teddy.svg',
+    alt: 'Teddy, instructeur ceinture bleue, en gi noir devant le logo Brazilian Top Team',
+  },
+  {
+    nom: 'Leonardo',
+    role: 'Instructeur — ceinture mauve',
+    photo: '/images/coachs/leonardo.svg',
+    alt: 'Leonardo, instructeur ceinture mauve, en gi blanc devant le logo Brazilian Top Team',
+  },
+  {
+    nom: 'Sandra',
+    role: 'Instructrice — ceinture bleue',
+    photo: '/images/coachs/sandra.svg',
+    alt: 'Sandra, instructrice ceinture bleue, en gi bleu devant le logo Brazilian Top Team',
+  },
+  {
+    nom: "D'Angelo",
+    role: 'Instructeur — ceinture bleue',
+    photo: '/images/coachs/dangelo.svg',
+    alt: "D'Angelo, instructeur ceinture bleue, en gi blanc devant le logo Brazilian Top Team",
+  },
+  {
+    nom: 'Alex',
+    role: 'Instructeur — ceinture mauve',
+    photo: '/images/coachs/alex.svg',
+    alt: 'Alex, instructeur ceinture mauve, en gi bleu devant le logo Brazilian Top Team',
+  },
+];
 ---
 
 <section class="section instructeurs" id="instructeurs">
   <div class="container">
     <p class="eyebrow">Vos instructeurs</p>
     <h2 class="h-1" style="margin-top: 14px; max-width: 18ch;">L'équipe qui encadre vos enfants.</h2>
-    <figure class="team-figure">
-      <div class="team-placeholder" role="img" aria-label="Photo de groupe de l'équipe d'instructeurs, à venir">
-        Photo de groupe — à venir
+
+    <div class="galerie" data-galerie>
+      <div class="galerie-scene" tabindex="0" role="region" aria-roledescription="carrousel" aria-label="Photos des instructeurs">
+        {coachs.map((c, i) => (
+          <figure class:list={['galerie-slide', { actif: i === 0 }]} data-slide aria-hidden={i !== 0}>
+            <img src={c.photo} alt={c.alt} loading={i === 0 ? 'eager' : 'lazy'} width="900" height="1600" />
+            <figcaption>
+              <strong>{c.nom}</strong>
+              <span>{c.role}</span>
+            </figcaption>
+          </figure>
+        ))}
+        <button class="galerie-btn galerie-prev" type="button" data-prev aria-label="Photo précédente">‹</button>
+        <button class="galerie-btn galerie-next" type="button" data-next aria-label="Photo suivante">›</button>
       </div>
-      <figcaption>
-        Un maître ceinture noire et quatre sous-coachs. Noms et ceintures
-        arrivent avec la photo.
-      </figcaption>
-    </figure>
+      <div class="galerie-dots" data-dots>
+        {coachs.map((c, i) => (
+          <button type="button" data-dot={i} class:list={[{ actif: i === 0 }]} aria-label={`Voir la photo de ${c.nom}`} />
+        ))}
+      </div>
+    </div>
+
+    <p class="instructeurs-note">
+      Un maître ceinture noire et son équipe d'instructeurs encadrent chaque cours.
+    </p>
   </div>
 </section>
 
-<style>
-  .team-figure {
-    margin: 40px 0 0;
-  }
-  .team-placeholder {
-    aspect-ratio: 16 / 7;
-    border: 1.5px dashed var(--line-strong);
-    border-radius: var(--r-lg);
-    background: var(--paper);
-    display: grid;
-    place-items: center;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink-2);
-  }
-  .team-figure figcaption {
-    margin-top: 14px;
-    color: var(--ink-2);
-    font-size: 15px;
-    max-width: 60ch;
-  }
-  @media (max-width: 640px) {
-    .team-placeholder {
-      aspect-ratio: 4 / 3;
+<script>
+  document.querySelectorAll('[data-galerie]').forEach((galerie) => {
+    const slides = [...galerie.querySelectorAll('[data-slide]')];
+    const dots = [...galerie.querySelectorAll('[data-dot]')];
+    if (slides.length < 2) {
+      galerie.querySelectorAll('.galerie-btn, .galerie-dots').forEach((el) => el.remove());
+      return;
     }
+    let index = 0;
+    let timer;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const show = (i) => {
+      index = (i + slides.length) % slides.length;
+      slides.forEach((s, j) => {
+        s.classList.toggle('actif', j === index);
+        s.setAttribute('aria-hidden', String(j !== index));
+      });
+      dots.forEach((d, j) => d.classList.toggle('actif', j === index));
+    };
+    const play = () => {
+      if (reduced) return;
+      clearInterval(timer);
+      timer = setInterval(() => show(index + 1), 5000);
+    };
+    const pause = () => clearInterval(timer);
+    galerie.querySelector('[data-prev]').addEventListener('click', () => { show(index - 1); play(); });
+    galerie.querySelector('[data-next]').addEventListener('click', () => { show(index + 1); play(); });
+    dots.forEach((d, i) => d.addEventListener('click', () => { show(i); play(); }));
+    galerie.addEventListener('mouseenter', pause);
+    galerie.addEventListener('mouseleave', play);
+    galerie.addEventListener('focusin', pause);
+    galerie.addEventListener('focusout', play);
+    galerie.querySelector('.galerie-scene').addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { show(index - 1); play(); }
+      if (e.key === 'ArrowRight') { show(index + 1); play(); }
+    });
+    let startX = null;
+    galerie.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; pause(); }, { passive: true });
+    galerie.addEventListener('touchend', (e) => {
+      if (startX === null) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 40) show(index + (dx < 0 ? 1 : -1));
+      startX = null;
+      play();
+    }, { passive: true });
+    play();
+  });
+</script>
+
+<style>
+  .galerie { margin-top: 40px; max-width: 520px; }
+  .galerie-scene {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    background: var(--paper);
+    border: 1px solid var(--line);
   }
+  .galerie-slide {
+    position: absolute; inset: 0; margin: 0;
+    opacity: 0; transition: opacity 0.6s ease; pointer-events: none;
+  }
+  .galerie-slide.actif { opacity: 1; pointer-events: auto; }
+  .galerie-slide img {
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center 30%; display: block;
+  }
+  .galerie-slide figcaption {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 44px 20px 16px; color: #fff;
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.72));
+    display: flex; flex-direction: column;
+  }
+  .galerie-slide figcaption strong {
+    font-family: var(--font-display); font-size: 24px; font-weight: 750; line-height: 1.1;
+  }
+  .galerie-slide figcaption span { font-size: 14px; opacity: 0.9; }
+  .galerie-btn {
+    position: absolute; top: 50%; translate: 0 -50%; z-index: 2;
+    width: 44px; height: 44px; border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.5);
+    background: rgb(0 0 0 / 0.45); color: #fff;
+    font-size: 28px; line-height: 1; cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .galerie-btn:hover { background: rgb(0 0 0 / 0.65); }
+  .galerie-prev { left: 12px; }
+  .galerie-next { right: 12px; }
+  .galerie-dots { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
+  .galerie-dots button {
+    width: 10px; height: 10px; border-radius: 999px; border: 0; padding: 0;
+    background: var(--line-strong); cursor: pointer;
+  }
+  .galerie-dots button.actif { background: var(--accent); }
+  .instructeurs-note { margin-top: 18px; color: var(--ink-2); font-size: 15px; max-width: 60ch; }
+  @media (prefers-reduced-motion: reduce) { .galerie-slide { transition: none; } }
 </style>

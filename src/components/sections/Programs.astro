@@ -1,35 +1,32 @@
 ---
-const groups = [
-  {
-    num: '01',
-    ages: '4–6 ans',
-    name: 'Petits Tigres',
-    text: 'Motricité, écoute et respect des consignes à travers des jeux qui posent — sans qu\'ils s\'en rendent compte — les bases du jiu-jitsu.',
-  },
-  {
-    num: '02',
-    ages: '6 ans et plus',
-    name: 'Cadets',
-    text: 'Positions, contrôles et premières soumissions en douceur, jusqu\'au sparring léger encadré. On y apprend à persévérer, à perdre sans se décourager et à aider son partenaire — avec, pour ceux qui veulent, la porte ouverte vers les cours ados.',
-  },
-];
 ---
 
 <section class="section" id="programmes">
   <div class="container">
-    <p class="eyebrow">Programmes</p>
-    <h2 class="h-1" style="margin-top: 14px; max-width: 16ch;">Deux groupes, un rythme pour chacun.</h2>
+    <p class="eyebrow">Programme</p>
+    <h2 class="h-1" style="margin-top: 14px; max-width: 16ch;">Un seul groupe, une attention pour chacun.</h2>
     <div class="program-rows">
-      {groups.map((g) => (
-        <article class="program-row">
-          <span class="program-num" aria-hidden="true">{g.num}</span>
-          <div class="program-body">
-            <p class="program-ages">{g.ages}</p>
-            <h3 class="h-3">{g.name}</h3>
-            <p>{g.text}</p>
-          </div>
-        </article>
-      ))}
+      <article class="program-row">
+        <span class="program-num" aria-hidden="true">4+</span>
+        <div class="program-body">
+          <p class="program-ages">Dès 4 ans</p>
+          <h3 class="h-3">Tous ensemble sur le tapis</h3>
+          <p>
+            Petits et grands s'entraînent dans le même groupe : motricité,
+            écoute et respect des consignes à travers des jeux pour les plus
+            jeunes, positions, contrôles et premières soumissions en douceur
+            pour les plus grands, jusqu'au sparring léger encadré. On y
+            apprend à persévérer, à perdre sans se décourager et à aider son
+            partenaire.
+          </p>
+          <p>
+            <strong>Une attention particulière pour les plus petits :</strong>
+            nos instructeurs veillent de près sur eux, adaptent les exercices
+            à leur rythme et s'assurent qu'ils se sentent en sécurité et
+            confiants dès le premier cours.
+          </p>
+        </div>
+      </article>
     </div>
     <p class="programs-note">
       Si votre enfant est grand pour son âge, il pourra être dirigé vers le
@@ -69,9 +66,15 @@ const groups = [
   .program-body h3 {
     margin-bottom: 8px;
   }
-  .program-body p:last-child {
+  .program-body p {
     color: var(--ink-2);
     max-width: 62ch;
+  }
+  .program-body p + p {
+    margin-top: 14px;
+  }
+  .program-body strong {
+    color: var(--ink);
   }
   .programs-note {
     margin: 24px 0 0;
