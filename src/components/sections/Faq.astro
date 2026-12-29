@@ -17,7 +17,18 @@ const faqs = [
     a: 'Bien sûr. Vous êtes les bienvenus à regarder depuis l\'espace prévu à cet effet, surtout les premières semaines.',
   },
 ];
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
 ---
+
+<script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 
 <section class="section" id="faq">
   <div class="container faq-grid">
