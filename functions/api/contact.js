@@ -21,11 +21,14 @@ export async function onRequestPost(context) {
       .map((h) => h.trim())
       .filter(Boolean),
   );
+  // Sans allowlist configurée, on ne rejette pas : une variable d'env
+  // oubliée ne doit pas casser le formulaire pour tout le monde.
   const hostnameAllowed = (hostname) =>
-    typeof hostname === 'string' &&
-    [...expectedHostnames].some((h) =>
-      h.startsWith('*.') ? hostname.endsWith(h.slice(1)) : hostname === h,
-    );
+    expectedHostnames.size === 0 ||
+    (typeof hostname === 'string' &&
+      [...expectedHostnames].some((h) =>
+        h.startsWith('*.') ? hostname.endsWith(h.slice(1)) : hostname === h,
+      ));
 
   if (turnstileToken && env.TURNSTILE_SECRET_KEY) {
     let turnstileData;
